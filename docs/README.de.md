@@ -43,7 +43,9 @@ Die Anzeige sagt dir, wann eine App deinen Mac steuert. Blendest du sie aus, mer
 
 ## Fragen
 
-**Das Symbol erscheint kurz.** Das kann bei der Anmeldung passieren oder wenn eine neue App die Freigabe zum ersten Mal nutzt. Overhush entfernt es nach ein bis zwei Sekunden.
+**Warum blockiert macOS den ersten Start?** Overhush ist nicht beglaubigt. Das macht Apple nur für Mitglieder seines Entwicklerprogramms, und das kostet 99 Dollar im Jahr. Du musst es nur einmal erlauben. Der ganze Quellcode liegt hier, du kannst ihn prüfen oder die App selbst bauen.
+
+**Das Symbol erscheint kurz.** Nach der Anmeldung ist es ein paar Sekunden zu sehen, weil macOS Overhush erst nach der Menüleiste startet. Nutzt eine neue App die Freigabe zum ersten Mal, ist es nach ein bis zwei Sekunden weg.
 
 **Nach einem macOS-Update geht es nicht mehr.** Apple bietet dafür keinen offiziellen Weg, deshalb kann ein Update es kaputt machen. Das Einstellungsfenster zeigt, wenn macOS eine Änderung ablehnt. Schreib dann bitte ein Issue mit deiner macOS-Version.
 

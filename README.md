@@ -50,7 +50,9 @@ The indicator tells you when an app is controlling your Mac. If you hide it, you
 
 ## Questions
 
-**The icon shows for a moment.** This can happen when you log in or when a new app uses the permission for the first time. Overhush removes it within a second or two.
+**Why does macOS block the first launch?** Overhush isn’t notarized, because Apple only does that for members of its developer program, which costs $99 a year. You only have to allow it once. The source code is all here, so you can check it or build the app yourself.
+
+**The icon shows for a moment.** After you log in, it stays for a few seconds, because macOS starts Overhush only after the menu bar. When a new app uses the permission for the first time, it is gone within a second or two.
 
 **It stopped working after a macOS update.** Apple has no official way to do this, so an update can break it. The settings window tells you if macOS refuses a change. Please open an issue with your macOS version.
 
