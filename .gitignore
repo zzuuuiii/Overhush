@@ -1,0 +1,4 @@
+local.sh
+build/
+*.dmg
+.DS_Store
