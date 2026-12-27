@@ -64,7 +64,7 @@ Overhush sammelt nichts. Die einzige Anfrage ins Netz geht einmal am Tag an GitH
 ./build.sh --no-install   # nur bauen, erzeugt auch Overhush.dmg
 ```
 
-Braucht Xcode 27.3. Ohne Zertifikat wird die App ad hoc signiert und aktualisiert sich nicht selbst.
+Braucht Xcode 27.3. Ohne Zertifikat wird die App ad hoc signiert und aktualisiert sich nicht selbst. Veröffentlichte Versionen werden auf GitHub gebaut und signiert (`.github/workflows/release.yml`).
 
 ## Dank
 
