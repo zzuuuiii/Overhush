@@ -26,14 +26,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             alert.runModal()
             return NSApp.terminate(nil)
         }
+        Net.removeOldFiles()
         model.restoreAccess()
         model.prepareLoginItem()
         model.apply()
-        updater.start { [weak self] in self?.window?.isVisible != true && self?.model.updatesAutomatically == true }
-        if launchedInBackground, model.isAllowed {
-            if model.indicator == .liveActivity { NSApp.terminate(nil) }
-        } else {
-            showWindow()
+        let mayUpdate = { [weak self] in self?.window?.isVisible != true && self?.model.updatesAutomatically == true }
+        guard launchedInBackground, model.isAllowed else {
+            updater.start(when: mayUpdate)
+            return showWindow()
+        }
+        guard model.indicator == .liveActivity else { return updater.start(when: mayUpdate) }
+        // Nothing to do here, so the app quits. This launch is the only chance to look for an update.
+        updater.checkOnce(when: mayUpdate) { [weak self] in
+            guard let self else { return }
+            if window?.isVisible == true || model.indicator != .liveActivity { return updater.start(when: mayUpdate) }
+            NSApp.terminate(nil)
         }
     }
 

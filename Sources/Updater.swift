@@ -15,18 +15,35 @@ final class Updater {
 
     func start(when isAllowed: @escaping @MainActor () -> Bool) {
         let timer = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.check(isAllowed) }
+            MainActor.assumeIsolated { _ = self?.check(isAllowed) }
         }
         timer.tolerance = 600
         RunLoop.main.add(timer, forMode: .common)
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in self?.check(isAllowed) }
     }
 
-    private func check(_ isAllowed: @escaping @MainActor () -> Bool) {
-        guard !isBusy, isAllowed(), Self.certificate(app) != nil else { return }
-        if let last = defaults.object(forKey: "lastUpdateCheck") as? Date, Date().timeIntervalSince(last) < 86_400 { return }
-        isBusy = true
+    /// For an app that quits right after launch: checks once if it is time to, then calls `done`.
+    func checkOnce(when isAllowed: @escaping @MainActor () -> Bool, done: @escaping @MainActor () -> Void) {
+        guard isDue(isAllowed) else { return done() }
         Task {
+            // Right after login there may be no network yet.
+            try? await Task.sleep(for: .seconds(60))
+            await check(isAllowed)?.value
+            done()
+        }
+    }
+
+    private func isDue(_ isAllowed: @MainActor () -> Bool) -> Bool {
+        guard !isBusy, isAllowed(), Self.certificate(app) != nil else { return false }
+        guard let last = defaults.object(forKey: "lastUpdateCheck") as? Date else { return true }
+        return Date().timeIntervalSince(last) >= 86_400
+    }
+
+    @discardableResult
+    private func check(_ isAllowed: @escaping @MainActor () -> Bool) -> Task<Void, Never>? {
+        guard isDue(isAllowed) else { return nil }
+        isBusy = true
+        return Task {
             defer { isBusy = false }
             do {
                 if let folder = try await download() {
@@ -48,7 +65,7 @@ final class Updater {
 
     /// A folder with the new, checked app, or nil if this is the latest version.
     private func download() async throws -> URL? {
-        let (data, response) = try await URLSession.shared.data(from: Self.source)
+        let (data, response) = try await Net.session.data(from: Self.source)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = json["tag_name"] as? String,
@@ -64,7 +81,7 @@ final class Updater {
         let mount = folder.appendingPathComponent("image"), new = folder.appendingPathComponent("Overhush.app")
         try files.createDirectory(at: mount, withIntermediateDirectories: true)
         do {
-            let (file, _) = try await URLSession.shared.download(from: image)
+            let (file, _) = try await Net.session.download(from: image)
             let disk = folder.appendingPathComponent("Overhush.dmg")
             try files.moveItem(at: file, to: disk)
             guard await Self.run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path, disk.path])

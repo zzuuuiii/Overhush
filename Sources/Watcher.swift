@@ -219,11 +219,12 @@ final class Watcher: NSObject, @unchecked Sendable {
         slowQueue.async { [self] in
             let clients = Preferences.visibleClients()
             queue.async { [self] in
+                // Even if the icon has moved on meanwhile: nothing else starts this.
+                slowQueue.asyncAfter(deadline: .now() + 1) { [self] in observeClients(); hideNewClients() }
                 guard isRunning, step == current else { return }
                 // macOS shows either the Live Activity or the icon. If an app isn't hidden yet, there is
                 // no icon, and it can be caught the first time it appears.
                 if let clients, !clients.ids.isEmpty || !clients.anyListed { arm(after: 0) } else { flip() }
-                slowQueue.asyncAfter(deadline: .now() + 1) { [self] in observeClients(); hideNewClients() }
             }
         }
     }

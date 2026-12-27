@@ -66,7 +66,12 @@ Overhush collects nothing. Its only network request asks GitHub once a day for a
 
 ## Building
 
-`./build.sh` builds Overhush and installs it into Applications (needs Xcode 27.3).
+```sh
+./build.sh                # build and install into /Applications
+./build.sh --no-install   # build only, also creates Overhush.dmg
+```
+
+Needs Xcode 27.3. Without a certificate the app is signed ad hoc and doesn’t update itself.
 
 ## Thanks
 

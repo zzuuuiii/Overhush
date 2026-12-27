@@ -57,6 +57,15 @@ Die Anzeige sagt dir, wann eine App deinen Mac steuert. Blendest du sie aus, mer
 
 Overhush sammelt nichts. Die einzige Anfrage ins Netz geht einmal am Tag an GitHub: ob es eine neue Version gibt, die dann von selbst installiert wird. Das lässt sich in den Einstellungen abschalten.
 
+## Selbst bauen
+
+```sh
+./build.sh                # bauen und in /Applications installieren
+./build.sh --no-install   # nur bauen, erzeugt auch Overhush.dmg
+```
+
+Braucht Xcode 27.3. Ohne Zertifikat wird die App ad hoc signiert und aktualisiert sich nicht selbst.
+
 ## Dank
 
 Wie sich das Symbol zuverlässig ausblenden lässt, haben [Disbar](https://github.com/stuible/disbar) (MIT) und die dort Genannten herausgefunden. Disbar kann mehr, zum Beispiel die Anzeige nur für Apps zeigen, denen du nicht vertraust.

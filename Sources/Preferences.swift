@@ -147,14 +147,18 @@ enum Preferences {
         return CFPreferencesSynchronize(controlCenter, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
     }
 
+    /// Keeps the entry as it was before Overhush touched it, for `restoreIcon`.
+    private static func remember(_ list: [Any]) {
+        guard own.object(forKey: "originalEntry") == nil else { return }
+        own.set(index(in: list).map { [list[$0], list[$0 + 1]] } ?? [], forKey: "originalEntry")
+    }
+
     /// Changes only this icon's entry, every other app's stays as it is.
     @discardableResult
     static func allowIcon(_ allowed: Bool) -> Bool {
         guard var list = trackedApps() else { return false }
         let i = index(in: list)
-        if own.object(forKey: "originalEntry") == nil {
-            own.set(i.map { [list[$0], list[$0 + 1]] } ?? [], forKey: "originalEntry")
-        }
+        remember(list)
         if let i {
             guard var value = list[i + 1] as? [String: Any] else { return false }
             if value["isAllowed"] as? Bool == allowed { return true }
@@ -168,6 +172,8 @@ enum Preferences {
     }
 
     static func setIconVisibility(hidden: Bool) {
+        // Already here: switching back right away must undo this too.
+        if hidden, let list = trackedApps() { remember(list) }
         for host in [kCFPreferencesCurrentHost, kCFPreferencesAnyHost] {
             CFPreferencesSetValue(iconKey as CFString, hidden ? kCFBooleanFalse : nil, agent as CFString,
                                   kCFPreferencesCurrentUser, host)
